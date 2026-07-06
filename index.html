@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruta Salvaje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="crt-overlay"></div>
+
+
+<div id="starterScreen" class="starter-screen">
+  <div class="title-logo"><span class="logo-r">RUTA</span> <span class="logo-s">SALVAJE</span></div>
+  <p class="starter-sub">Elige tu entrenador y comienza la aventura</p>
+  <div id="trainerGrid" class="trainer-grid"></div>
+  <div id="starterReveal" class="starter-reveal hidden">
+    <p class="reveal-label">Tu compañero inicial:</p>
+    <div class="reveal-card">
+      <img id="starterSprite" class="reveal-sprite" src="" alt="">
+      <span id="starterName" class="reveal-name">???</span>
+      <div id="starterTypes" class="type-row centered"></div>
+    </div>
+    <button id="confirmStarterBtn" class="btn btn-primary">¡COMENZAR AVENTURA!</button>
+  </div>
+  <div id="starterLoading" class="starter-loading hidden">
+    <div class="pokeball-spin">⬤</div>
+    <p>Buscando compañero no legendario...</p>
+  </div>
+  <div id="continueGameDiv" class="continue-game hidden">
+    <div class="continue-separator">— o —</div>
+    <button id="continueBtn" class="btn btn-secondary">CONTINUAR PARTIDA GUARDADA</button>
+  </div>
+</div>
+
+<!-- ===== JUEGO PRINCIPAL ===== -->
+<div id="gameRoot" class="hidden">
+
+  <header class="topbar">
+    <div class="lights"><span class="light blue"></span><span class="light red"></span><span class="light yellow"></span></div>
+    <h1 class="title">RUTA SALVAJE</h1>
+    <div class="top-actions">
+      <button id="bagBtn" class="icon-btn" title="Mochila">🎒</button>
+      <button id="achBtn" class="icon-btn" title="Logros">🏆</button>
+      <button id="menuBtn" class="icon-btn" title="Menú">☰</button>
+      <div class="counter" id="dexCounter">DEX 000</div>
+    </div>
+  </header>
+
+  <div class="companion-bar" id="companionBar">
+    <img id="companionSprite" class="companion-sprite" src="" alt="">
+    <div class="companion-info">
+      <div class="companion-name-row">
+        <span id="companionName" class="companion-name">—</span>
+        <span id="companionLevel" class="lv-badge">Nv.1</span>
+      </div>
+      <div class="hp-row small">
+        <span class="hp-label">PS</span>
+        <div class="hp-bar-bg"><div id="companionHpBar" class="hp-bar"></div></div>
+        <span id="companionHpText" class="hp-text">—</span>
+      </div>
+      <div class="xp-row">
+        <span class="xp-label">EXP</span>
+        <div class="xp-bar-bg"><div id="companionXpBar" class="xp-bar"></div></div>
+        <span id="companionXpText" class="xp-text">0</span>
+      </div>
+    </div>
+    <div class="trainer-chip" id="trainerChip"></div>
+  </div>
+
+  <main class="device">
+    <section class="screen-panel">
+      <div class="scan-bar" id="scanBar"></div>
+
+      <!-- RUTA -->
+      <div id="routeView" class="route-view">
+        <div class="route-art">
+          <div class="grass"></div><div class="grass grass2"></div><div class="grass grass3"></div>
+        </div>
+        <p class="route-caption">Hierba alta. Algo se mueve...</p>
+        <button id="exploreBtn" class="btn btn-primary">EXPLORAR</button>
+      </div>
+
+      <!-- ENCUENTRO / COMBATE -->
+      <div id="encounterView" class="encounter-view hidden">
+        <div class="battle-field">
+          <div class="combatant mine">
+            <img id="battleCompanionSprite" class="poke-sprite back-sprite" src="" alt="">
+            <div class="fighter-info">
+              <div class="name-lv-row">
+                <span id="battleCompanionName" class="poke-name small">—</span>
+                <span id="battleCompanionLv" class="lv-badge">Nv.1</span>
+              </div>
+              <div class="hp-row tiny">
+                <span class="hp-label">PS</span>
+                <div class="hp-bar-bg"><div id="battleCompanionHpBar" class="hp-bar"></div></div>
+                <span id="battleCompanionHpTxt" class="hp-text-tiny"></span>
+              </div>
+            </div>
+          </div>
+          <div class="vs-col"><span class="vs-badge">VS</span></div>
+          <div class="combatant theirs">
+            <div class="encounter-stage">
+              <div class="legendary-aura hidden" id="legendaryAura"></div>
+              <div class="sparkles hidden" id="sparkles"></div>
+              <img id="pokeSprite" class="poke-sprite animated-sprite" src="" data-fallback="" alt="">
+              <img id="ballThrow" class="ball-throw hidden" src="" alt="Pokéball">
+            </div>
+            <div class="fighter-info right">
+              <div class="name-lv-row">
+                <span id="pokeName" class="poke-name">???</span>
+                <span id="wildLvBadge" class="lv-badge">Nv.?</span>
+                <span id="shinyTag" class="tag shiny-tag hidden">✦</span>
+                <span id="legendTag" class="tag legend-tag hidden">★</span>
+              </div>
+              <div class="hp-row">
+                <span class="hp-label">PS</span>
+                <div class="hp-bar-bg"><div id="hpBar" class="hp-bar"></div></div>
+                <span id="hpText" class="hp-text">100%</span>
+              </div>
+              <div id="wildTypes" class="type-row"></div>
+            </div>
+          </div>
+        </div>
+
+        <p id="logText" class="log-text">Un Pokémon salvaje aparece.</p>
+        <p id="captureChanceText" class="capture-chance-text"></p>
+
+        <div class="moves-section">
+          <div id="movesGrid" class="moves-grid"></div>
+          <p id="movesLoading" class="moves-loading hidden">Cargando movimientos...</p>
+        </div>
+
+        <div id="ballSelector" class="ball-selector"></div>
+
+        <div class="actions secondary-actions">
+          <button id="captureBtn" class="btn btn-action capture">CAPTURAR</button>
+          <button id="potionBtn" class="btn btn-action potion hidden">POCIÓN (<span id="potionCount">0</span>)</button>
+          <button id="fleeBtn" class="btn btn-action flee">HUIR</button>
+        </div>
+      </div>
+
+      <!-- CARGANDO -->
+      <div id="loadingView" class="loading-view hidden">
+        <div class="pokeball-spin">⬤</div>
+        <p>Buscando Pokémon...</p>
+      </div>
+    </section>
+
+    <section class="dex-panel">
+      <h2 class="dex-title">MI POKÉDEX</h2>
+      <div id="dexGrid" class="dex-grid">
+        <p class="dex-empty" id="dexEmpty">¡Sal a explorar!</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+<!-- Detalle de Pokémon -->
+<div id="pokemonModal" class="modal hidden">
+  <div class="modal-card wide">
+    <button class="modal-close" id="closePokemonModal">✕</button>
+    <div class="modal-header">
+      <img id="modalSprite" class="modal-sprite-anim" src="" data-fallback="" 
+           onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback" alt="">
+      <div class="modal-header-info">
+        <div class="info-row">
+          <span id="modalName" class="poke-name large">???</span>
+          <span id="modalShinyTag" class="tag shiny-tag hidden">✦ SHINY</span>
+          <span id="modalLegendTag" class="tag legend-tag hidden">★ LEYENDA</span>
+        </div>
+        <div id="modalTypes" class="type-row"></div>
+        <div class="level-xp-row">
+          <span id="modalLevel" class="lv-badge large">Nv. 1</span>
+          <span id="modalXp" class="xp-text muted">0 / 0 EXP</span>
+        </div>
+      </div>
+    </div>
+    <h3 class="section-title">ESTADÍSTICAS</h3>
+    <div class="stat-grid" id="modalStats"></div>
+    <h3 class="section-title">MOVIMIENTOS</h3>
+    <div id="modalMoves" class="modal-moves"></div>
+    <button id="selectCompanionBtn" class="btn btn-primary">USAR COMO COMPAÑERO</button>
+  </div>
+</div>
+
+<!-- Mochila -->
+<div id="bagModal" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeBagModal">✕</button>
+    <h2 class="dex-title">MOCHILA</h2>
+    <h3 class="section-title">Pokéballs</h3>
+    <div id="ballGrid" class="bag-grid"></div>
+    <h3 class="section-title">Objetos</h3>
+    <div id="bagGrid" class="bag-grid"><p class="dex-empty" id="bagEmpty">Vacía.</p></div>
+  </div>
+</div>
+
+<!-- Logros -->
+<div id="achievementsModal" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeAchModal">✕</button>
+    <h2 class="dex-title">LOGROS</h2>
+    <p id="achProgress" class="ach-progress-text">0/10 desbloqueados</p>
+    <div id="achGrid" class="ach-grid"></div>
+  </div>
+</div>
+
+<!-- Celebración de logro -->
+<div id="celebrationModal" class="modal hidden">
+  <div class="modal-card celebration-card">
+    <div id="confettiContainer" class="confetti-container"></div>
+    <div class="celebration-content">
+      <span class="celebration-super">¡LOGRO!</span>
+      <span class="celebration-icon" id="celebIcon">🏆</span>
+      <p class="celebration-name" id="celebName">—</p>
+      <p class="celebration-desc" id="celebDesc">—</p>
+      <div class="ball-reward-box">
+        <p class="ball-reward-label"> ¡RECOMPENSA!</p>
+        <div class="ball-reward-display">
+          <img id="celebBallSprite" class="reward-ball-img" src="" alt="">
+          <div>
+            <span id="celebBallName" class="reward-ball-name">—</span>
+            <span id="celebBallRarity" class="reward-ball-rarity"></span>
+          </div>
+        </div>
+      </div>
+      <button id="celebContinueBtn" class="btn btn-primary">¡GENIAL!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Evolución -->
+<div id="evolutionModal" class="modal hidden">
+  <div class="modal-card evo-modal">
+    <h2 class="celebration-title evo-title"> ¡EVOLUCIÓN! </h2>
+    <div class="evo-display">
+      <div class="evo-side">
+        <img id="evoFromSprite" class="evo-sprite" src="" alt="">
+        <span id="evoFromName" class="poke-name">—</span>
+      </div>
+      <span class="evo-arrow">➜</span>
+      <div class="evo-side">
+        <img id="evoToSprite" class="evo-sprite evo-new" src="" alt="">
+        <span id="evoToName" class="poke-name">—</span>
+      </div>
+    </div>
+    <p id="evoLog" class="log-text">¡Tu Pokémon está evolucionando!</p>
+    <button id="evoContinueBtn" class="btn btn-primary" style="display:none">¡CONTINUAR!</button>
+  </div>
+</div>
+
+<!-- Menu de partida -->
+<div id="gameMenuModal" class="modal hidden">
+  <div class="modal-card narrow">
+    <button class="modal-close" id="closeMenuModal">✕</button>
+    <h2 class="dex-title">PARTIDA</h2>
+    <div class="menu-buttons">
+      <button id="saveBtn" class="btn btn-primary menu-btn"> GUARDAR</button>
+      <button id="newGameBtn" class="btn btn-action flee menu-btn"> NUEVA PARTIDA</button>
+      <button id="deleteBtn" class="btn btn-action attack menu-btn"> BORRAR TODO</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="confirmModal" class="modal hidden">
+  <div class="modal-card narrow">
+    <p id="confirmText" class="log-text centered">¿Estás seguro?</p>
+    <div class="actions" style="margin-top:12px">
+      <button id="confirmYes" class="btn btn-action attack">SÍ</button>
+      <button id="confirmNo"  class="btn btn-action flee">NO</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="game.js"></script>
+</body>
+</html>
